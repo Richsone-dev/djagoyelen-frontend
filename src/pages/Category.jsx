@@ -84,8 +84,8 @@ const Category = () => {
     };
 
     const api = useMemo(() => axios.create({
-        //baseURL: 'https://djagoyelen-backend.onrender.com/api',
-        baseURL: 'http://192.168.11.123:8000/api',
+        baseURL: 'https://djagoyelen-backend.onrender.com/api',
+        // baseURL: 'http://192.168.11.123:8000/api',
         headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${localStorage.getItem('token')}`
