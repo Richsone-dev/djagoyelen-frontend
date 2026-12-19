@@ -23,7 +23,9 @@ const Login = () => {
             const { data } = await api.post('/login', credentials);
             localStorage.setItem('token', data.token);
             if (data.user) {
-                localStorage.setItem('user', JSON.stringify(data.user));
+                const cachedUser = { ...data.user };
+                delete cachedUser.id_photo;
+                localStorage.setItem('user', JSON.stringify(cachedUser));
             }
             navigate('/dashboard', { replace: true });
             setTimeout(() => { window.location.reload(); }, 100);
@@ -45,7 +47,7 @@ const Login = () => {
              //style={{ backgroundColor: 'rgba(10, 59, 47, 0.03)' }}
              > {/* Légère touche de darkGreen en fond */}
             
-            <div className="card border-0 p-4 p-md-5 shadow"
+            <div className="card border-0 p-4 p-md-5"
                  style={{ maxWidth: '440px', width: '100%', borderRadius: '20px' }}>
                 
                 {/* Header / Logo */}

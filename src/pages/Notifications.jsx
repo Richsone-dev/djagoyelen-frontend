@@ -113,7 +113,7 @@ const Notifications = () => {
             {isInitialLoading ? (
                 /* Écrans de chargement initial (Skeletons factices pour un rendu plus pro) */
                 <div className="d-flex flex-column gap-2">
-                    {[1, 2, 3].map((n) => (
+                    {[1, 2, 3,4,5,6,7,8,9,10].map((n) => (
                         <div key={n} className="card border-0 shadow-sm placeholder-glow">
                             <div className="card-body d-flex gap-3 align-items-start">
                                 <div className="rounded-circle bg-secondary placeholder" style={{ width: 44, height: 44, opacity: 0.15 }} />

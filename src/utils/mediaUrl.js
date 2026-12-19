@@ -21,7 +21,11 @@ const blobToDataUrl = (blob) => new Promise((resolve, reject) => {
 });
 
 /** Charge le logo entreprise via l'API (évite CORS sur /uploads) */
-export const loadEnterpriseLogoAsDataUrl = async () => {
+export const loadEnterpriseLogoAsDataUrl = async (logo = null) => {
+    if (typeof logo === 'string' && logo.startsWith('data:')) {
+        return logo;
+    }
+
     const response = await api.get('/entreprise/logo', { responseType: 'blob' });
     return blobToDataUrl(response.data);
 };

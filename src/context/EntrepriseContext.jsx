@@ -48,6 +48,10 @@ export const EntrepriseProvider = ({ children }) => {
             return undefined;
         }
 
+        if (entreprise.logo.startsWith('data:')) {
+            return undefined;
+        }
+
         let isMounted = true;
         let objectUrl = null;
 
@@ -116,7 +120,7 @@ export const EntrepriseProvider = ({ children }) => {
         setLogoObjectUrl(null);
     }, []);
 
-    const logoUrl = logoObjectUrl;
+    const logoUrl = entreprise?.logo?.startsWith('data:') ? entreprise.logo : logoObjectUrl;
 
     const value = {
         entreprise,

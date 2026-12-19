@@ -56,7 +56,7 @@ const Category = () => {
             dangerRed: '#dc3545',
             orange: '#E97223',
             // Changements dynamiques basés sur le mode
-            bg: isDarkMode ? '#111827' : '#F5F7F9',
+            bg: isDarkMode ? '#111827' : '#F9FAF9',
             cardBg: isDarkMode ? '#1F2937' : '#FFFFFF',
             text: isDarkMode ? '#F9FAFB' : '#1F2937',
             muted: isDarkMode ? '#9CA3AF' : '#6B7280',
@@ -84,8 +84,8 @@ const Category = () => {
     };
 
     const api = useMemo(() => axios.create({
-        baseURL: 'https://djagoyelen-backend.onrender.com/api',
-        //baseURL: 'http://localhost:8000/api',
+        //baseURL: 'https://djagoyelen-backend.onrender.com/api',
+        baseURL: 'http://192.168.11.123:8000/api',
         headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${localStorage.getItem('token')}`
@@ -354,11 +354,13 @@ const Category = () => {
                         <motion.div 
                             className="fixed inset-0" 
                             style={{ 
+                                //backgroundColor: 'rgba(0,0,0,0.6)', 
                                 backgroundColor: 'rgba(0,0,0,0.6)', 
                                 position: 'fixed', 
                                 top: 0, left: 0, right: 0, bottom: 0, 
                                 backdropFilter: 'blur(4px)',
-                                zIndex: 999
+                                bottom: isMobile ? '50px' : '0px',
+                                zIndex: 1000
                             }}
                             initial={{ opacity: 0 }} 
                             animate={{ opacity: 1 }} 
@@ -371,7 +373,7 @@ const Category = () => {
                             className="fixed shadow-2xl"
                             style={{ 
                                 position: 'fixed',
-                                zIndex: 1000,
+                                zIndex: 1099,
                                 display: 'flex',
                                 backgroundColor: colors.bg,
                                 color: colors.text, // Assure la couleur de texte par défaut du conteneur
@@ -385,7 +387,7 @@ const Category = () => {
                                     maxHeight: '80vh',
                                     borderRadius: '1.5rem',
                                 } : {
-                                    bottom: 0, left: 0, right: 0,
+                                    bottom: 5, left: 0, right: 0,
                                     borderTopLeftRadius: '2rem',
                                     borderTopRightRadius: '2rem',
                                     maxHeight: '92vh',

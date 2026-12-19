@@ -41,7 +41,9 @@ const Register = () => {
             const response = await api.post('/register', formData);
             
             localStorage.setItem('token', response.data.token);
-            localStorage.setItem('user', JSON.stringify(response.data.user));
+            const cachedUser = { ...response.data.user };
+            delete cachedUser.id_photo;
+            localStorage.setItem('user', JSON.stringify(cachedUser));
             window.location.href = '/#/dashboard';
         } catch (err) {
             setError(

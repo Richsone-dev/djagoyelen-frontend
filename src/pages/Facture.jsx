@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 import api from '../api/axios';
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
@@ -10,6 +10,8 @@ import { useEntreprise } from '../context/EntrepriseContext.jsx';
 import { loadEnterpriseLogoAsDataUrl } from '../utils/mediaUrl';
 import { Colors } from 'chart.js';
 import { Link } from 'react-router-dom';
+
+const PdfViewerModal = lazy(() => import('../components/PdfViewerModal.jsx'));
 
 const Facture = () => {
 
@@ -520,7 +522,7 @@ const Facture = () => {
 
         if (entreprise?.logo) {
             try {
-                enterpriseLogoDataUrl = await loadEnterpriseLogoAsDataUrl();
+                enterpriseLogoDataUrl = await loadEnterpriseLogoAsDataUrl(entreprise.logo);
             } catch {
                 console.warn('Logo entreprise non chargé, utilisation du logo par défaut');
             }
@@ -888,6 +890,13 @@ return {
         }
     };
 
+    const closePreviewPDF = () => {
+        setShowPreview(false);
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        setPreviewUrl(null);
+        setPreviewFacture(null);
+    };
+
     // ─────────────────────────────────────────
     // TELECHARGER
     // ─────────────────────────────────────────
@@ -1018,113 +1027,18 @@ return {
     return (
     <div className="container p-1 mb-5">
 
-        {/* ───────────────────────────── */}
-        {/* PREVIEW PDF COMPATIBLE ANDROID */}
-        {/* ───────────────────────────── */}
-
         {showPreview && (
-            <div
-                className="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column"
-                style={{
-                    zIndex: 9999,
-                    overflow: 'hidden',
-                    //backgroundColor: '#0A3B2F',
-                    backgroundColor: '#198754'
-                }}
-            >
-                {/* HEADER */}
-                <div
-                    className="border-bottom d-flex justify-content-between align-items-center p-3" 
-                    style={{ backgroundColor: Colors.successGreen, color: 'white' }}
-                >
-                    <h5 className="mb-0 text-truncate me-2">
-                        Facture #{previewFacture.numero_facture || previewFacture.id}
-                    </h5>
-
-                    <button
-                        type="button"
-                        className="btn-close btn-close-white" 
-                        aria-label="Close"
-                        onClick={() => {
-                            setShowPreview(false);
-                            if (previewUrl) {
-                                URL.revokeObjectURL(previewUrl);
-                            }
-                            setPreviewUrl(null);
-                        }}
-                    />
-                </div>
-
-                {/* PDF VIEWPORT COMPATIBLE ANDROID */}
-                <div
-                    className="flex-grow-1 position-relative"
-                    style={{
-                        background: '#1e1e1e',
-                        overflowY: 'auto',
-                        WebkitOverflowScrolling: 'touch' // Améliore le défilement tactile sur mobile
-                    }}
-                >
-                    {/* Utilisation de <object> à la place de <iframe> : mieux géré par Chrome Android */}
-                    <object
-                        data={previewUrl}
-                        type="application/pdf"
-                        width="100%"
-                        height="100%"
-                        style={{ border: 'none', display: 'block' }}
-                    >
-                        {/* Alternative d'affichage si Android refuse catégoriquement le rendu en ligne */}
-                        <div className="p-4 text-center text-white h-100 d-flex flex-column justify-content-center align-items-center gap-3">
-                            <i className="bi bi-file-earmark-pdf text-danger display-1"></i>
-                            <h5>Le prévisualisateur n'est pas supporté sur cet appareil</h5>
-                            <p className="small text-muted px-3">
-                                Pour consulter la facture #{previewFacture.numero_facture || previewFacture.id}, veuillez la télécharger ci-dessous.
-                            </p>
-                            <button 
-                                className="btn btn-outline-light btn-sm px-4"
-                                onClick={() => handleDownloadPDF(previewFacture)}
-                            >
-                                <i className="bi bi-download me-2"></i> Ouvrir le PDF
-                            </button>
-                        </div>
-                    </object>
-                </div>
-
-                {/* FOOTER BAR FIXED (Idéal pour l'accessibilité au pouce sur mobile) */}
-                <div
-                    className=" bg-light border-top p-3 d-flex gap-2 justify-content-center flex-wrap shadow-lg"
-                    style={{ zIndex: 10000 }}
-                >
-                    <button
-                        type="button"
-                        className="btn btn-secondary px-3"
-                        onClick={() => {
-                            setShowPreview(false);
-                            if (previewUrl) {
-                                URL.revokeObjectURL(previewUrl);
-                            }
-                            setPreviewUrl(null);
-                        }}
-                    >
-                        <i className="bi bi-chevron-left me-1"></i> Retour
-                    </button>
-
-                    <button
-                        type="button"
-                        className="btn btn-success px-3"
-                        onClick={() => handleDownloadPDF(previewFacture)}
-                    >
-                        <i className="bi bi-download-fill me-1"></i> Télécharger
-                    </button>
-
-                    <button
-                        type="button"
-                        className="btn btn-success px-3"
-                        onClick={() => handleSharePDF(previewFacture)}
-                    >
-                        <i className="bi bi-share-fill me-1"></i> Partager
-                    </button>
-                </div>
-            </div>
+            <Suspense fallback={null}>
+                <PdfViewerModal
+                    isOpen={showPreview}
+                    file={previewUrl}
+                    title={previewFacture ? `Facture #${previewFacture.numero_facture || previewFacture.id}` : 'Facture'}
+                    fileName={previewFacture ? `Facture_${previewFacture.numero_facture || previewFacture.id}.pdf` : 'facture.pdf'}
+                    onClose={closePreviewPDF}
+                    onDownload={() => previewFacture && handleDownloadPDF(previewFacture)}
+                    onShare={() => previewFacture && handleSharePDF(previewFacture)}
+                />
+            </Suspense>
         )}
 
             {/* ───────────────────────────── */}
@@ -1267,7 +1181,7 @@ return {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {[1, 2, 3].map((i) => (
+                                        {[1, 2, 3,4,5,6,7,8,9,10].map((i) => (
                                             <tr key={`skeleton-table-${i}`}>
                                                 <td><span className="placeholder col-4 rounded" style={{ height: '15px' }}></span></td>
                                                 <td><span className="placeholder col-8 rounded" style={{ height: '15px' }}></span></td>
