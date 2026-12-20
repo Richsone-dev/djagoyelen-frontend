@@ -4,6 +4,9 @@ import api from '../api/axios';
 import Swal from 'sweetalert2';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { getMediaUrl } from '../utils/mediaUrl';
+import { useTheme } from '../context/ThemeContext';
+import { Camera, KeyRound, LogOut, Mail, Pencil, Phone, Plus, Save, ShieldCheck, Trash2, Users, X } from 'lucide-react';
+import './Profil.css';
 
 // --- SKELETON ---
 const SkeletonSidebar = () => (
@@ -32,6 +35,7 @@ const SkeletonSidebar = () => (
 
 const Profil = () => {
     const navigate = useNavigate();
+    const { theme: appTheme } = useTheme();
 
     const [user, setUser] = useState(null);
     const [clients, setClients] = useState([]);
@@ -439,9 +443,11 @@ const Profil = () => {
             cancelButtonText: 'Annuler'
         });
 
+        if (!result.isConfirmed) return;
+
         try {
             await api.post('/logout');
-        } catch (error) {
+        } catch {
             // Même si erreur, on déconnecte côté frontend
         } finally {
             localStorage.clear();
@@ -453,64 +459,55 @@ const Profil = () => {
     };
 
     return (
-        <div
-            className="py-4"
-            style={{
-                minHeight: '100vh'
-            }}
-        >
-            <div
-                className="container"
-                style={{ maxWidth: '1100px' }}
-            >
+        <div className={`profile-page ${appTheme === 'dark' ? 'profile-page-dark' : ''}`}>
+            <div className="container profile-container">
+                <header className="profile-page-header">
+                    <div className="profile-page-mark"><Users size={20} aria-hidden="true" /></div>
+                    <div>
+                        <span className="profile-eyebrow">ESPACE PERSONNEL</span>
+                        <h1>Mon profil</h1>
+                        <p>Consultez et mettez à jour les informations de votre compte.</p>
+                    </div>
+                </header>
+
                 {/* STATUS */}
                 {status.msg && (
-    <div className={`alert alert-${status.type} border-0 shadow-sm text-center fw-bold`}>
+    <div className={`profile-status profile-status-${status.type}`} role="status" aria-live="polite">
         {status.msg}
     </div>
 )}
 
-<div className="row g-4">
+<div className="row g-4 profile-grid">
     {/* SIDEBAR */}
-    <div className="col-12 col-lg-4">
+    <div className="col-12 col-lg-4 profile-sidebar">
         {loading ? (
             <SkeletonSidebar />
         ) : (
-            <div className="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+            <div className="card profile-identity-card mb-4 overflow-hidden">
                 <div
+                    className="profile-cover"
                     style={{
-                        height: '100px',
-                        backgroundColor: theme.darkGreen,
-                        borderRadius: '0 0 30px 30px'
+                        backgroundColor: theme.darkGreen
                     }}
                 ></div>
 
                 <div
-                    className="card-body text-center pt-0"
-                    style={{
-                        marginTop: '-70px',
-                        boxShadow: '-moz-initial'
-                    }}
+                    className="card-body profile-identity-body"
                 >
-                    <div className="position-relative mx-auto mb-3" style={{ width: '100px', height: '100px' }}>
+                    <div className="profile-avatar-wrap">
                         {/* Gestion de l'affichage de la photo avec repli vers la lettre */}
                         {photoPreview ? (
                             <img
                                 src={photoPreview}
-                                alt="Profile"
-                                className="rounded-circle border border-4 border-white shadow-sm object-fit-cover w-100 h-100"
+                                alt={`Photo de ${user?.name || 'profil'}`}
+                                className="profile-avatar"
                                 /* Si l'adresse dans la BD est cassée ou inaccessible, on repasse à null */
                                 onError={() => setPhotoPreview(null)} 
                             />
                         ) : (
                             <div
-                                className="rounded-circle border border-4 border-white shadow-sm d-flex align-items-center justify-content-center w-100 h-100"
-                                style={{
-                                    backgroundColor: theme.orange,
-                                    color: 'white',
-                                    fontSize: '2.5rem',
-                                    fontWeight: 'bold'
-                                }}
+                                className="profile-avatar profile-avatar-fallback"
+                                style={{ backgroundColor: theme.orange }}
                             >
                                 {user?.name?.charAt(0)?.toUpperCase() || '?'}
                             </div>
@@ -518,10 +515,11 @@ const Profil = () => {
 
                         <label
                             htmlFor="photo-upload"
-                            className="position-absolute bottom-0 end-0 bg-white rounded-circle shadow-sm d-flex align-items-center justify-content-center"
-                            style={{ width: '32px', height: '32px', cursor: 'pointer', border: '1px solid #ddd' }}
+                            className="profile-photo-action"
+                            title="Modifier la photo de profil"
                         >
-                            <i className="bi bi-camera-fill text-dark"></i>
+                            <Camera size={16} aria-hidden="true" />
+                            <span className="visually-hidden">Modifier la photo de profil</span>
                             <input
                                 id="photo-upload"
                                 type="file"
@@ -532,41 +530,25 @@ const Profil = () => {
                         </label>
                     </div>
 
-                    <h5 className="fw-bold mb-0">
+                    <h2 className="profile-identity-name">
                         {user?.name}
-                    </h5>
+                    </h2>
 
-                    <p className="text-muted small mb-3">
+                    <p className="profile-identity-email">
                         {user?.email}
                     </p>
 
-                    <div className="p-3 rounded-3 mb-3" style={{border: '1px solid orange', backgroundColor: 'rgba(233, 233, 192, 0.12)'}}>
-                        <div className="d-flex justify-content-between small mb-1">
-                            <span className="text-muted">
-                                Téléphone :
-                            </span>
-
-                            <span className="fw-bold">
-                                {user?.telephone || 'N/A'}
-                            </span>
-                        </div>
-
-                        <div className="d-flex justify-content-between small">
-                            <span className="text-muted">
-                                Clients :
-                            </span>
-
-                            <span className="fw-bold">
-                                {clients.length}
-                            </span>
-                        </div>
+                    <div className="profile-identity-details">
+                        <div><Phone size={15} aria-hidden="true" /><span>{user?.telephone || 'Téléphone non renseigné'}</span></div>
+                        <div><Users size={15} aria-hidden="true" /><span>{clients.length} client{clients.length === 1 ? '' : 's'} associé{clients.length === 1 ? '' : 's'}</span></div>
                     </div>
 
                     <button
-                        className="btn btn-sm btn-outline-danger w-100 rounded-pill fw-bold border-0 border-1-danger"
+                        className="profile-logout-button"
+                        type="button"
                         onClick={handleLogout}
                     >
-                        <i className="bi bi-box-arrow-right me-2"></i>
+                        <LogOut size={16} aria-hidden="true" />
                         {t('logout')}
                     </button>
                 </div>
@@ -574,22 +556,23 @@ const Profil = () => {
         )}
 
                         {/* PASSWORD */}
-                        <div className="card border-0 shadow-sm rounded-4 p-3">
-                            <h6 className="fw-bold mb-3">
-                                <i className="bi bi-shield-lock me-2 text-primary"></i>
-                                {t('security')}
-                            </h6>
+                        <div className="card profile-panel profile-security-card">
+                            <div className="profile-panel-heading">
+                                <span className="profile-panel-icon"><ShieldCheck size={18} aria-hidden="true" /></span>
+                                <div><h2>{t('security')}</h2><p>Protégez votre accès.</p></div>
+                            </div>
 
                             {!showPasswordForm ? (
                                 <button
-                                    className="btn btn-sm w-100 py-2 btn-outline-danger border rounded-3 fw-bold shadow-sm"
+                                    className="profile-secondary-button w-100"
+                                    type="button"
                                     onClick={() =>
                                         setShowPasswordForm(
                                             true
                                         )
                                     }
                                 >
-                                    Changer le mot de passe
+                                    <KeyRound size={16} aria-hidden="true" /> Changer le mot de passe
                                 </button>
                             ) : (
                                 <form
@@ -682,48 +665,43 @@ const Profil = () => {
                     </div>
 
                     {/* CONTENT */}
-                    <div className="col-12 col-lg-8 ">
+                    <div className="col-12 col-lg-8 profile-main">
                         {/* PROFILE */}
-                        <div className="card border-0 shadow-sm rounded-4 mb-4 border border-2-success">
-                            <div className="card-header border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
-                                <h5 className="fw-bold mb-0">
-                                    {t('personalInfo')}
-                                </h5>
+                        <div className="card profile-panel profile-info-panel mb-4">
+                            <div className="profile-panel-header">
+                                <div className="profile-panel-heading">
+                                    <span className="profile-panel-icon"><Mail size={18} aria-hidden="true" /></span>
+                                    <div><h2>{t('personalInfo')}</h2><p>Vos coordonnées de compte.</p></div>
+                                </div>
 
                                 {!isEditing && (
                                     <button
-                                        className="btn btn-sm btn-success border fw-bold shadow-sm"
+                                        className="profile-secondary-button"
+                                        type="button"
                                         onClick={() => setIsEditing(true)}
                                     >
-                                        <i className="bi bi-pencil-square me-2"></i>
+                                        <Pencil size={15} aria-hidden="true" />
                                         {t('edit')}
                                     </button>
                                 )}
                             </div>
 
-                            <div className="card-body p-4">
+                            <div className="card-body profile-panel-body">
                                 <form
                                     onSubmit={
                                         handleUpdateProfile
                                     }
                                 >
-                                    <div className="row g-3">
-                                        <div className="col-md-6">
-                                            <label className="form-label small fw-bold">
+                                    <div className="row g-3 profile-form-grid">
+                                        <div className="col-12 col-md-6">
+                                            <label className="form-label profile-field-label" htmlFor="profile-name">
                                                 {t('name')}
                                             </label>
 
                                             <input
+                                                id="profile-name"
                                                 type="text"
-                                                className={`form-control ${
-                                                    isEditing
-                                                        ? ''
-                                                        : 'bg-gray',
-                                                    
-                                                    isEditing
-                                                        ? 'border-orange'
-                                                        : 'border-success'
-                                                }`}
+                                                className={`form-control profile-field-input ${isEditing ? 'is-editing' : 'is-readonly'}`}
                                                 value={
                                                     formData.name
                                                 }
@@ -742,22 +720,15 @@ const Profil = () => {
                                             />
                                         </div>
 
-                                        <div className="col-md-6">
-                                            <label className="form-label small fw-bold text-muted">
+                                        <div className="col-12 col-md-6">
+                                            <label className="form-label profile-field-label" htmlFor="profile-email">
                                                 {t('email')}
                                             </label>
 
                                             <input
+                                                id="profile-email"
                                                 type="email"
-                                                className={`form-control ${
-                                                    isEditing
-                                                        ? ''
-                                                        : 'bg-gray',
-                                                    
-                                                    isEditing
-                                                        ? 'border-orange'
-                                                        : 'border-success'
-                                                }`}
+                                                className={`form-control profile-field-input ${isEditing ? 'is-editing' : 'is-readonly'}`}
                                                 value={
                                                     formData.email
                                                 }
@@ -776,21 +747,15 @@ const Profil = () => {
                                             />
                                         </div>
 
-                                        <div className="col-md-6">
-                                            <label className="form-label small fw-bold text-muted">
+                                        <div className="col-12 col-md-6">
+                                            <label className="form-label profile-field-label" htmlFor="profile-telephone">
                                                 {t('telephone')}
                                             </label>
 
                                             <input
+                                                id="profile-telephone"
                                                 type="text"
-                                                className={`form-control ${
-                                                    isEditing
-                                                        ? ''
-                                                        : 'bg-gray',
-                                                    isEditing
-                                                        ? 'border-orange'
-                                                        : 'border-success'
-                                                }`}
+                                                className={`form-control profile-field-input ${isEditing ? 'is-editing' : 'is-readonly'}`}
                                                 value={
                                                     formData.telephone
                                                 }
@@ -810,18 +775,15 @@ const Profil = () => {
                                         </div>
 
                                         {isEditing && (
-                                            <div className="col-12 mt-3 d-flex gap-2">
+                                            <div className="col-12 profile-form-actions">
                                                 <button
                                                     type="submit"
-                                                    className="btn text-white fw-bold shadow-sm"
-                                                    style={{
-                                                        backgroundColor:
-                                                            theme.orange
-                                                    }}
+                                                    className="profile-primary-button"
                                                     disabled={
                                                         savingProfile
                                                     }
                                                 >
+                                                    <Save size={16} aria-hidden="true" />
                                                     {savingProfile
                                                         ? 'Sauvegarde...'
                                                         : 'Sauvegarder'}
@@ -829,7 +791,7 @@ const Profil = () => {
 
                                                 <button
                                                     type="button"
-                                                    className="btn btn-light border"
+                                                    className="profile-cancel-button"
                                                     onClick={() => {
                                                         setIsEditing(
                                                             false
@@ -860,32 +822,28 @@ const Profil = () => {
                         </div>
 
                         {/* CLIENTS */}
-                        <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
-                            <div className="card-header border-0 pt-4 px-4 d-flex justify-content-between align-items-center" style={{border: '3px solid success'}}>
-                                <h5
-                                    className="fw-bold mb-0"
-                                >
-                                    Partenaires & Clients
-                                </h5>
+                        <div className="card profile-panel profile-clients-panel overflow-hidden">
+                            <div className="profile-panel-header">
+                                <div className="profile-panel-heading">
+                                    <span className="profile-panel-icon"><Users size={18} aria-hidden="true" /></span>
+                                    <div><h2>Partenaires & Clients</h2><p>{clients.length} contact{clients.length === 1 ? '' : 's'} dans votre répertoire.</p></div>
+                                </div>
 
                                 <button
-                                    className="btn btn-sm text-white fw-bold rounded-pill shadow-sm"
-                                    style={{
-                                        backgroundColor:
-                                            theme.darkGreen
-                                    }}
+                                    className="profile-primary-button profile-add-client"
+                                    type="button"
                                     onClick={() =>
                                         openClientModal()
                                     }
                                 >
-                                    <i className="bi bi-plus-lg me-1"></i>
+                                    <Plus size={16} aria-hidden="true" />
                                     Nouveau
                                 </button>
                             </div>
 
-                            <div className="card-body p-0">
+                            <div className="card-body profile-client-table-wrap">
                                 <div className="table-responsive">
-                                    <table className="table table-hover align-middle mb-0">
+                                    <table className="table table-hover align-middle mb-0 profile-clients-table">
                                         <thead className="table-light">
                                             <tr>
                                                 <th className="ps-4">
@@ -960,25 +918,31 @@ const Profil = () => {
                                                             <td className="text-end pe-4 py-3">
                                                                 <div className="btn-group">
                                                                     <button
-                                                                        className="btn btn-sm btn-light border"
+                                                                        className="profile-icon-button"
+                                                                        type="button"
+                                                                        title={`Modifier ${client.nom}`}
                                                                         onClick={() =>
                                                                             openClientModal(
                                                                                 client
                                                                             )
                                                                         }
                                                                     >
-                                                                        <i className="bi bi-pencil text-primary"></i>
+                                                                        <Pencil size={15} aria-hidden="true" />
+                                                                        <span className="visually-hidden">Modifier {client.nom}</span>
                                                                     </button>
 
                                                                     <button
-                                                                        className="btn btn-sm btn-light border"
+                                                                        className="profile-icon-button profile-icon-button-danger"
+                                                                        type="button"
+                                                                        title={`Supprimer ${client.nom}`}
                                                                         onClick={() =>
                                                                             handleDeleteClient(
                                                                                 client.id
                                                                             )
                                                                         }
                                                                     >
-                                                                        <i className="bi bi-trash text-danger"></i>
+                                                                        <Trash2 size={15} aria-hidden="true" />
+                                                                        <span className="visually-hidden">Supprimer {client.nom}</span>
                                                                     </button>
                                                                 </div>
                                                             </td>
@@ -1009,23 +973,18 @@ const Profil = () => {
             {/* MODAL */}
             {isClientModalOpen && (
                 <div
-                    className="modal d-block"
-                    style={{
-                        backgroundColor:
-                            'rgba(0,0,0,0.4)',
-                        backdropFilter: 'blur(3px)',
-                        zIndex: 1060
-                    }}
+                    className="modal d-block profile-modal-backdrop"
+                    role="presentation"
                 >
-                    <div className="modal-dialog modal-dialog-centered">
-                        <div className="modal-content border-0 rounded-4 shadow-lg">
+                    <div className="modal-dialog profile-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-client-modal-title">
+                        <div className="modal-content profile-modal-content">
                             <form
                                 onSubmit={
                                     handleClientSubmit
                                 }
                             >
-                                <div className="modal-header border-0 p-4">
-                                    <h5 className="fw-bold mb-0">
+                                <div className="modal-header profile-modal-header">
+                                    <h5 className="fw-bold mb-0" id="profile-client-modal-title">
                                         {editingClient
                                             ? 'Modifier Client'
                                             : 'Ajouter Client'}
@@ -1033,13 +992,14 @@ const Profil = () => {
 
                                     <button
                                         type="button"
-                                        className="btn-close"
+                                        className="profile-modal-close"
+                                        aria-label="Fermer"
                                         onClick={() =>
                                             setIsClientModalOpen(
                                                 false
                                             )
                                         }
-                                    ></button>
+                                    ><X size={18} aria-hidden="true" /></button>
                                 </div>
 
                                 <div className="modal-body px-4 pb-4">
@@ -1146,10 +1106,10 @@ const Profil = () => {
                                     </div>
                                 </div>
 
-                                <div className="modal-footer border-0 bg-light p-3">
+                                <div className="modal-footer profile-modal-footer">
                                     <button
                                         type="button"
-                                        className="btn btn-link text-decoration-none text-muted fw-bold"
+                                        className="profile-cancel-button"
                                         onClick={() =>
                                             setIsClientModalOpen(
                                                 false
@@ -1161,11 +1121,7 @@ const Profil = () => {
 
                                     <button
                                         type="submit"
-                                        className="btn text-white fw-bold rounded-pill px-4"
-                                        style={{
-                                            backgroundColor:
-                                                theme.darkGreen
-                                        }}
+                                        className="profile-primary-button"
                                         disabled={
                                             savingClient
                                         }
@@ -1183,25 +1139,6 @@ const Profil = () => {
                 </div>
             )}
 
-            <style>{`
-                .rounded-4 {
-                    border-radius: 1rem !important;
-                }
-
-                .form-control:focus {
-                    box-shadow: none;
-                    border-color: ${theme.orange};
-                }
-
-                .table-hover tbody tr:hover {
-                    background-color: #f5f5f5;
-                    transition: 0.2s;
-                }
-
-                .placeholder {
-                    border-radius: 5px;
-                }
-            `}</style>
         </div>
     );
 };

@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 const adminApi = axios.create({
-    //baseURL: import.meta.env.VITE_APP_API_URL || 'http://localhost:8000/api',
-    baseURL: 'https://djagoyelen-backend.onrender.com/api' || 'http://localhost:8000/api',
+    baseURL: import.meta.env.VITE_APP_API_URL || 'http://localhost:8000/api',
+    // baseURL: 'https://djagoyelen-backend.onrender.com/api' || 'http://localhost:8000/api' || 'http://192.168.1.162:8000/api',
         //baseURL: 'http://localhost:8000/api',
         // baseURL: 'http://192.168.11.108:8000/api',
     headers: {
