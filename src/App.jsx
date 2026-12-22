@@ -21,6 +21,7 @@ import AdminRoute from './components/AdminRoute';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminUserDetail from './pages/admin/AdminUserDetail';
+import AdminRegister from './pages/admin/AdminRegister';
 import Public from './PublicPages/Public';
 import Reports from './pages/Raports';
 
@@ -53,6 +54,10 @@ function App() {
           element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Register />} 
         />
 
+        <Route
+          path="/administration-de-djagoyelen-prod"
+          element={<AdminRegister />}
+        />
 
         {/* --- ESPACE ADMINISTRATION --- */}
         <Route
